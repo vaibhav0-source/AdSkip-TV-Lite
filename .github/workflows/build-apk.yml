@@ -1,0 +1,44 @@
+name: Build AdSkip TV Lite APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          mkdir -p project
+          unzip -o adskip-tv-lite.zip -d project
+          if [ -f project/settings.gradle.kts ] || [ -f project/settings.gradle ]; then
+            echo "PROJ_DIR=project" >> $GITHUB_ENV
+          else
+            FIRST_DIR=$(find project -maxdepth 2 -name "settings.gradle*" -exec dirname {} \; | head -n 1)
+            echo "PROJ_DIR=$FIRST_DIR" >> $GITHUB_ENV
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build Debug APK
+        working-directory: ${{ env.PROJ_DIR }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: AdSkip-TV-Lite-APK
+          path: ${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/*.apk
+          archive: false
