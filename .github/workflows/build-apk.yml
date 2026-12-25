@@ -24,6 +24,11 @@ jobs:
             echo "PROJ_DIR=$FIRST_DIR" >> $GITHUB_ENV
           fi
 
+      - name: Remove unused Google Services plugin
+        working-directory: ${{ env.PROJ_DIR }}
+        run: |
+          find . -maxdepth 3 \( -name "build.gradle" -o -name "build.gradle.kts" \) -exec sed -i -E '/google-services|google\.gms|google\.services/s/^/\/\/ /' {} +
+
       - name: Set up Java 17
         uses: actions/setup-java@v6
         with:
